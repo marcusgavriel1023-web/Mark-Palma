@@ -44,7 +44,8 @@ margin-top: 0px;
   <button onclick="moveRight()">➡</button>
   <button onclick="moveDown()">⬇</button>
   <button onclick="rotate()">o</button>
- <button onclick="reset()">Reset</button>
+  <button onclick="pause()">Pause</button>
+  <button onclick="reset()">Reset</button>
 
 </div>
 
@@ -62,7 +63,7 @@ let board = Array.from({ length: rows }, () => Array(cols).fill(0));
 
 let piece;
 let gameOver = false;
-
+let isPaused = false;
 let dropCounter = 0;
 let dropInterval = 500;
 let lastTime = 0;
@@ -128,16 +129,12 @@ function updateUI() {
   document.getElementById("score").innerText = score;
   document.getElementById("level").innerText = level;
 }
-function reset() {
-  board = Array.from({ length: rows }, () => Array(cols).fill(0));
-  score = 0;
-  level = 1;
-  dropInterval = 500;
-  gameOver = false;
-  dropCounter = 0;
-  lastTime = 0;
+function pause() {
+  isPaused = !isPaused;
 
-  spawnPiece();
+  if (!isPaused) {
+    requestAnimationFrame(update); // resume loop
+  }
 }
 //Rotate 
 function rotate() {
@@ -217,7 +214,7 @@ function moveRight() {
 }
 
 function moveDown() {
-  if (!collision(0, 1)) piece.y +=1;
+  if (!collision(0, 1)) piece.y++;
 }
 
 // keyboard
@@ -229,7 +226,7 @@ document.addEventListener("keydown", e => {
 
 // === GAME LOOP ===
 function update(time = 0) {
-  if (gameOver) return;
+  if (gameOver || isPaused) return;
 
   const delta = time - lastTime;
   lastTime = time;
@@ -256,10 +253,21 @@ drawBoard();
 
   requestAnimationFrame(update);
 }
+//Reset
+function reset() 
+{ 
+board = Array.from({ length: rows }, () => Array(cols).fill(0)); 
+score = 0; level = 1; 
+dropInterval = 500; 
+gameOver = false; 
+dropCounter = 0; lastTime = 0; 
+spawnPiece(); 
 
-// === START GAME ===
+}
+
 function start() {
-  spawnPiece(updateUI());
+  reset();
+  updateUI();
   requestAnimationFrame(update);
 }
 
